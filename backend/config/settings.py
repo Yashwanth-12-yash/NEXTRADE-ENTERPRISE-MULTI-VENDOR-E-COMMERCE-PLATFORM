@@ -54,6 +54,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -83,12 +84,12 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# Database configuration (MySQL 8.0)
-DB_NAME = os.getenv("DB_NAME", "nextrade")
-DB_USER = os.getenv("DB_USER", "root")
-DB_PASSWORD = os.getenv("DB_PASSWORD", "")
-DB_HOST = os.getenv("DB_HOST", "127.0.0.1")
-DB_PORT = os.getenv("DB_PORT", "3306")
+# Database configuration (MySQL 8.0, with cloud MySQL env var fallbacks)
+DB_NAME = os.getenv("DB_NAME") or os.getenv("MYSQLDATABASE") or "nextrade_enterprise"
+DB_USER = os.getenv("DB_USER") or os.getenv("MYSQLUSER") or "root"
+DB_PASSWORD = os.getenv("DB_PASSWORD") or os.getenv("MYSQLPASSWORD") or ""
+DB_HOST = os.getenv("DB_HOST") or os.getenv("MYSQLHOST") or "127.0.0.1"
+DB_PORT = os.getenv("DB_PORT") or os.getenv("MYSQLPORT") or "3306"
 
 if os.getenv("TEST_USE_SQLITE", "0") == "1" and "test" in sys.argv:
     DATABASES = {
@@ -130,6 +131,15 @@ USE_TZ = True
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    },
+}
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
@@ -221,3 +231,8 @@ FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
 SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
+
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True

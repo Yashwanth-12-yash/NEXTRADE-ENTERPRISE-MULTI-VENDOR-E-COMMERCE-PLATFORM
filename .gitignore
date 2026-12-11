@@ -27,6 +27,7 @@ htmlcov/
 # Media & Logs
 backend/media/*
 !backend/media/.gitkeep
+backend/staticfiles/
 *.log
 logs/
 

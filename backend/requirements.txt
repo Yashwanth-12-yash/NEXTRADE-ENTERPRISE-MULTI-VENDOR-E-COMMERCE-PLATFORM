@@ -15,3 +15,5 @@ celery==5.4.0
 redis==5.2.0
 pytest==8.3.4
 pytest-django==4.9.0
+gunicorn==23.0.0
+whitenoise==6.8.2
