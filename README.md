@@ -83,7 +83,7 @@ copy .env.example .env
 # Edit .env with your local MySQL DB_USER and DB_PASSWORD (never commit .env)
 ```
 
-Create the MySQL database (`nextrade`) if it does not exist, run migrations, and seed sample data:
+Create the MySQL database (`nextrade_enterprise`, matching `.env.example`) if it does not exist, run migrations, and seed sample data:
 ```powershell
 python manage.py migrate
 python manage.py seed_nextrade
