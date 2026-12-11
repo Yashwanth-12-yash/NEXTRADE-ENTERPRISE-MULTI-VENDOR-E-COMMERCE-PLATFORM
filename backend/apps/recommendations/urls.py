@@ -1,0 +1,7 @@
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
+from apps.recommendations.views import RecommendationViewSet
+
+router = DefaultRouter()
+router.register("", RecommendationViewSet, basename="recommendation")
+urlpatterns = [path("", include(router.urls))]
